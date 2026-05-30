@@ -76,4 +76,4 @@ class SettingsManager:
 
     @property
     def all(self) -> dict:
-        return dict(self._settings)
+        return copy.deepcopy(self._settings)

@@ -21,3 +21,10 @@ def test_settings_manager_persists_and_reloads(tmp_config_path):
 def test_settings_manager_get_nonexistent_returns_default(tmp_config_path):
     mgr = SettingsManager(tmp_config_path)
     assert mgr.get("nonexistent.key", default=42) == 42
+
+def test_settings_manager_set_creates_intermediate_keys(tmp_config_path):
+    """set() should create intermediate dicts and values should be readable immediately."""
+    mgr = SettingsManager(tmp_config_path)
+    mgr.set("new.section.key", 42)
+    assert mgr.get("new.section.key") == 42
+    assert mgr.get("new.section") == {"key": 42}
