@@ -1,0 +1,139 @@
+<h2>数据流与错误处理</h2>
+<p class="subtitle">从 API 到屏幕的完整链路</p>
+
+<div class="section">
+  <h3>主数据流</h3>
+
+  <div class="mockup">
+    <div class="mockup-header">SST 温度数据流（典型路径）</div>
+    <div class="mockup-body" style="padding: 16px;">
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="placeholder" style="flex: 1; text-align: center;">
+            🌐 <strong>NOAA OISST API</strong><br>
+            <small>每日 SST 全球格点数据</small>
+          </div>
+          <span style="font-size: 24px;">→</span>
+          <div class="placeholder" style="flex: 1; text-align: center;">
+            📥 <strong>DataAggregator.fetch_sst()</strong><br>
+            <small>异步 HTTP 请求<br>超时 30s | 重试 2 次</small>
+          </div>
+          <span style="font-size: 24px;">→</span>
+          <div class="placeholder" style="flex: 1; text-align: center;">
+            🔄 <strong>格式标准化</strong><br>
+            <small>NetCDF → NumPy 数组<br>统一经纬度网格 0.25°</small>
+          </div>
+        </div>
+
+        <div style="text-align: center; font-size: 20px;">↓</div>
+
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="placeholder" style="flex: 1; text-align: center;">
+            💾 <strong>CacheManager.put()</strong><br>
+            <small>写入本地 NetCDF<br>TTL: 24小时</small>
+          </div>
+          <span style="font-size: 24px;">→</span>
+          <div class="placeholder" style="flex: 1; text-align: center;">
+            🌡️ <strong>SSTAnalyzer.process()</strong><br>
+            <small>距平计算 | 趋势分析<br>热点检测 | 等温线提取</small>
+          </div>
+          <span style="font-size: 24px;">→</span>
+          <div class="placeholder" style="flex: 1; text-align: center;">
+            📊 <strong>MapView + DashboardView</strong><br>
+            <small>热力图渲染<br>时序图表更新</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>预警触发流程</h3>
+
+  <div class="mockup">
+    <div class="mockup-header">ENSO 预警链路</div>
+    <div class="mockup-body" style="padding: 16px;">
+<pre style="font-family: monospace; font-size: 13px; line-height: 1.8; background: var(--surface); padding: 16px; border-radius: 8px;">
+定时任务(每6h) → DataAggregator 拉取最新数据
+  │
+  ├─ ENSOMonitor 计算 Niño 3.4 指数
+  │   ├─ 条件1: |Niño3.4| ≥ 0.5°C 持续 3 个月
+  │   └─ 条件2: 大气响应指标 (SOI/OLR) 辅助验证
+  │
+  └─ AlertManager 评估
+        ├─ 🟡 关注级: Niño3.4 ≥ 0.5°C 满1月 → 系统托盘黄色
+        ├─ 🟠 预警级: Niño3.4 ≥ 0.8°C 满2月 → Toast + 声音
+        └─ 🔴 警报级: Niño3.4 ≥ 1.0°C 满3月 → 弹窗 + 持续提醒
+</pre>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>错误处理策略</h3>
+
+  <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+    <div class="placeholder" style="flex: 1; min-width: 200px;">
+      <h4>🌐 API 不可用</h4>
+      <ul>
+        <li>自动切换备用数据源</li>
+        <li>NOAA 挂了 → 尝试 ECMWF</li>
+        <li>全部不可用 → 使用本地缓存</li>
+        <li>缓存过期 → 告知用户"数据已 X 小时未更新"</li>
+      </ul>
+    </div>
+    <div class="placeholder" style="flex: 1; min-width: 200px;">
+      <h4>⚠️ 数据异常</h4>
+      <ul>
+        <li>空值检查：连续网格缺测 → 标记灰色"无数据"</li>
+        <li>范围校验：SST > 40°C 或 < -2°C → 过滤并记录</li>
+        <li>格式变化：API 字段变更 → 回退到缓存版本</li>
+      </ul>
+    </div>
+    <div class="placeholder" style="flex: 1; min-width: 200px;">
+      <h4>🖥️ 渲染失败</h4>
+      <ul>
+        <li>WebEngine 加载超时 → 显示简化静态地图</li>
+        <li>图层数据量过大 → 自动降采样</li>
+        <li>内存不足 → 提示用户减少加载范围</li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="margin-top: 16px;">
+    <div class="mockup">
+      <div class="mockup-header">用户可见 vs 不可见错误</div>
+      <div class="mockup-body" style="padding: 16px;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+          <tr style="background: var(--surface);">
+            <td style="padding: 8px;"><strong>错误类型</strong></td>
+            <td style="padding: 8px;"><strong>用户看到</strong></td>
+            <td style="padding: 8px;"><strong>后台日志</strong></td>
+          </tr>
+          <tr>
+            <td style="padding: 8px;">API 请求超时</td>
+            <td style="padding: 8px;">地图角落小黄标："数据更新中…"</td>
+            <td style="padding: 8px;">完整堆栈 + 重试次数</td>
+          </tr>
+          <tr style="background: var(--surface);">
+            <td style="padding: 8px;">解析失败</td>
+            <td style="padding: 8px;">图层显示最后一次成功数据</td>
+            <td style="padding: 8px;">原始响应内容 + 解析错误</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px;">磁盘不足</td>
+            <td style="padding: 8px;">弹窗："缓存空间不足，请清理"</td>
+            <td style="padding: 8px;">磁盘剩余空间 + 清理建议</td>
+          </tr>
+          <tr style="background: var(--surface);">
+            <td style="padding: 8px;">数据缺测</td>
+            <td style="padding: 8px;">地图灰色覆盖 + 说明文字</td>
+            <td style="padding: 8px;">缺测格点坐标和比例</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,3 +1,4 @@
+import copy
 import json
 from pathlib import Path
 from typing import Any
@@ -33,7 +34,7 @@ DEFAULT_SETTINGS = {
 class SettingsManager:
     def __init__(self, config_path: Path):
         self._config_path = Path(config_path)
-        self._settings = dict(DEFAULT_SETTINGS)
+        self._settings = copy.deepcopy(DEFAULT_SETTINGS)
         self._load()
 
     def _load(self) -> None:

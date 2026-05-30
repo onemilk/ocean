@@ -1,0 +1,118 @@
+<h2>模块组件设计</h2>
+<p class="subtitle">各模块职责、接口与依赖关系</p>
+
+<div class="section">
+  <h3>核心模块一览</h3>
+  <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+    <tr style="background: var(--surface);">
+      <td style="padding: 8px;"><strong>模块</strong></td>
+      <td style="padding: 8px;"><strong>一句话职责</strong></td>
+      <td style="padding: 8px;"><strong>输入 → 输出</strong></td>
+    </tr>
+    <tr>
+      <td style="padding: 8px;">🌐 <code>DataAggregator</code></td>
+      <td style="padding: 8px;">聚合多源 API，统一输出标准格式</td>
+      <td style="padding: 8px;">API请求参数 → 标准化 DataFrame/NetCDF</td>
+    </tr>
+    <tr style="background: var(--surface);">
+      <td style="padding: 8px;">🌡️ <code>SSTAnalyzer</code></td>
+      <td style="padding: 8px;">海温距平、趋势、异常热点</td>
+      <td style="padding: 8px;">SST栅格 → 距平场、异常热区</td>
+    </tr>
+    <tr>
+      <td style="padding: 8px;">📈 <code>ENSOMonitor</code></td>
+      <td style="padding: 8px;">Niño指数、SOI、MEI 计算</td>
+      <td style="padding: 8px;">SST+气压数据 → 指数时间序列+等级</td>
+    </tr>
+    <tr style="background: var(--surface);">
+      <td style="padding: 8px;">🌀 <code>StormPredictor</code></td>
+      <td style="padding: 8px;">路径追踪、强度评级、概率扇形</td>
+      <td style="padding: 8px;">大气场数据 → 路径预报+影响区域</td>
+    </tr>
+    <tr>
+      <td style="padding: 8px;">🔔 <code>AlertManager</code></td>
+      <td style="padding: 8px;">阈值判断、级别评估、通知推送</td>
+      <td style="padding: 8px;">监测结果 → 预警通知(桌面/声音)</td>
+    </tr>
+    <tr style="background: var(--surface);">
+      <td style="padding: 8px;">💾 <code>CacheManager</code></td>
+      <td style="padding: 8px;">数据本地持久化与过期策略</td>
+      <td style="padding: 8px;">数据对象 → SQLite/NetCDF 文件</td>
+    </tr>
+    <tr>
+      <td style="padding: 8px;">🖥️ <code>MainWindow</code></td>
+      <td style="padding: 8px;">桌面主窗口（侧栏+地图+仪表盘）</td>
+      <td style="padding: 8px;">用户操作 → 视图更新</td>
+    </tr>
+    <tr style="background: var(--surface);">
+      <td style="padding: 8px;">🗺️ <code>MapView</code></td>
+      <td style="padding: 8px;">Leaflet 地图交互与图层管理</td>
+      <td style="padding: 8px;">数据图层 → 可视化叠加</td>
+    </tr>
+    <tr>
+      <td style="padding: 8px;">📊 <code>DashboardView</code></td>
+      <td style="padding: 8px;">ECharts 图表仪表盘</td>
+      <td style="padding: 8px;">时序数据 → 交互图表</td>
+    </tr>
+    <tr style="background: var(--surface);">
+      <td style="padding: 8px;">⚙️ <code>SettingsManager</code></td>
+      <td style="padding: 8px;">用户配置、预警阈值、偏好</td>
+      <td style="padding: 8px;">JSON配置 → 应用行为</td>
+    </tr>
+  </table>
+</div>
+
+<div class="section">
+  <h3>模块依赖关系</h3>
+
+  <div class="mockup">
+    <div class="mockup-header">依赖流向（自上而下）</div>
+    <div class="mockup-body" style="padding: 16px;">
+<pre style="font-family: monospace; font-size: 13px; line-height: 1.8;">
+MainWindow ─────┬── MapView (Leaflet)
+                ├── DashboardView (ECharts)
+                └── SidebarControls
+
+AlertManager ───── SettingsManager
+  │
+  ├── ENSOMonitor ───── DataAggregator ─── CacheManager
+  │       │                    │
+  ├── StormPredictor ── DataAggregator ─── CacheManager
+  │       │                    │
+  └── SSTAnalyzer ───── DataAggregator ─── CacheManager
+          │
+    各引擎共享 CacheManager（SQLite + NetCDF）
+</pre>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>两个关键技术决策</h3>
+
+  <div class="options">
+    <div class="option" data-choice="a" onclick="toggleSelect(this)">
+      <div class="letter">一</div>
+      <div class="content">
+        <h3>地图用 Leaflet + 离线瓦片</h3>
+        <p>预下载太平洋区域 OpenStreetMap / 海图瓦片到本地。无网络时仍可显示基础海图，数据图层叠加其上。首次启动下载约 ~200MB 瓦片，后续增量更新。</p>
+        <div class="pros-cons">
+          <div class="pros"><h4>优点</h4><ul><li>离线可用</li><li>加载速度快</li><li>Leaflet 生态成熟</li></ul></div>
+          <div class="cons"><h4>代价</h4><ul><li>首次下载时间较长</li><li>占用本地存储空间</li></ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="option" data-choice="b" onclick="toggleSelect(this)">
+      <div class="letter">二</div>
+      <div class="content">
+        <h3>预警采用本地规则引擎 + 桌面通知</h3>
+        <p>不依赖云端推送。Python 定时拉取最新数据后，按预设阈值（如 Niño 3.4 ≥ +0.5°C 持续3月 → 厄尔尼诺预警）在本地判断，触发 Windows 原生 Toast 通知 + 系统托盘闪烁。</p>
+        <div class="pros-cons">
+          <div class="pros"><h4>优点</h4><ul><li>无需后台服务</li><li>用户可控阈值</li><li>支持离线场景</li></ul></div>
+          <div class="cons"><h4>代价</h4><ul><li>需要应用保持运行</li><li>更新频率受限于API拉取</li></ul></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

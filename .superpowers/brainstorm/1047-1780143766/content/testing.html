@@ -1,0 +1,112 @@
+<h2>测试策略</h2>
+<p class="subtitle">测试金字塔 — 从单元到 E2E</p>
+
+<div class="section">
+  <h3>测试金字塔</h3>
+
+  <div class="mockup">
+    <div class="mockup-body" style="padding: 24px; text-align: center;">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+        <!-- Top - narrow -->
+        <div style="width: 160px; background: #e74c3c; color: white; padding: 12px; border-radius: 8px 8px 0 0; font-size: 14px;">
+          <strong>E2E</strong><br>少量场景冒烟
+        </div>
+        <!-- Middle -->
+        <div style="width: 380px; background: #f39c12; color: white; padding: 16px; font-size: 14px;">
+          <strong>集成测试</strong><br>API 网关 | 缓存读写 | 预警链路 | 地图渲染
+        </div>
+        <!-- Bottom - wide -->
+        <div style="width: 560px; background: #27ae60; color: white; padding: 20px; border-radius: 0 0 8px 8px; font-size: 15px;">
+          <strong>单元测试 — 覆盖率目标 ≥ 80%</strong><br>
+          SST距平计算 | Niño指数计算 | 风暴等级判断 | 阈值评估 | 数据格式转换 | 配置解析
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>各层测试详情</h3>
+
+  <div class="mockup" style="margin-bottom: 16px;">
+    <div class="mockup-header">🟢 单元测试 — pytest</div>
+    <div class="mockup-body" style="padding: 16px;">
+<pre style="font-family: monospace; font-size: 12px; line-height: 1.6; background: var(--surface); padding: 12px; border-radius: 8px;">
+# 示例：SSTAnalyzer 单元测试
+def test_sst_anomaly_calculation():
+    """验证距平计算：给定参考气候态和当前SST，输出正确距平值"""
+    analyzer = SSTAnalyzer()
+    sst = np.array([28.5, 29.0, 27.8])
+    climatology = np.array([27.0, 28.5, 28.0])
+    anomaly = analyzer.compute_anomaly(sst, climatology)
+    np.testing.assert_array_almost_equal(anomaly, [1.5, 0.5, -0.2])
+
+def test_nino34_index_threshold():
+    """Niño 3.4 ≥ 0.5°C 持续 5 个连续三月 → 厄尔尼诺"""
+    monitor = ENSOMonitor()
+    monthly_values = [0.3, 0.6, 0.55, 0.65, 0.7, 0.58]  # 6个月
+    status = monitor.evaluate_enso_state(monthly_values)
+    assert status.level == "El Niño"
+    assert status.confidence > 0.7
+</pre>
+    </div>
+  </div>
+
+  <div class="mockup" style="margin-bottom: 16px;">
+    <div class="mockup-header">🟠 集成测试</div>
+    <div class="mockup-body" style="padding: 16px;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+        <tr style="background: var(--surface);">
+          <td style="padding: 8px;"><strong>测试场景</strong></td>
+          <td style="padding: 8px;"><strong>方法</strong></td>
+          <td style="padding: 8px;"><strong>mock 策略</strong></td>
+        </tr>
+        <tr>
+          <td style="padding: 8px;">API → 缓存链路</td>
+          <td style="padding: 8px;">pytest + responses mock HTTP</td>
+          <td style="padding: 8px;">mock NOAA/ECMWF 返回样本数据</td>
+        </tr>
+        <tr style="background: var(--surface);">
+          <td style="padding: 8px;">缓存读写</td>
+          <td style="padding: 8px;">tmp_path 临时目录</td>
+          <td style="padding: 8px;">真实 SQLite，无需 mock</td>
+        </tr>
+        <tr>
+          <td style="padding: 8px;">预警触发链路</td>
+          <td style="padding: 8px;">pytest + 固定数据集</td>
+          <td style="padding: 8px;">注入已知阈值边界的样本</td>
+        </tr>
+        <tr style="background: var(--surface);">
+          <td style="padding: 8px;">地图图层渲染</td>
+          <td style="padding: 8px;">手动验证辅助脚本</td>
+          <td style="padding: 8px;">用样本 NetCDF 生成 HTML 预览</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="mockup">
+    <div class="mockup-header">🔴 E2E 冒烟测试</div>
+    <div class="mockup-body" style="padding: 16px;">
+      <p><strong>场景（手动执行，发布前必须通过）：</strong></p>
+      <ol>
+        <li>启动应用 → 3秒内显示地图界面，无崩溃</li>
+        <li>切换到 ENSO 视图 → Niño 指数图表正常渲染</li>
+        <li>模拟预警阈值 → 桌面通知弹出</li>
+        <li>断网启动 → 使用缓存数据显示，角落显示"离线模式"</li>
+        <li>切换中英文界面 → 所有文字正确切换</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>测试工具链</h3>
+  <div style="display: flex; gap: 12px;">
+    <div class="placeholder" style="flex:1; text-align:center;"><strong>pytest</strong><br>单元 + 集成</div>
+    <div class="placeholder" style="flex:1; text-align:center;"><strong>pytest-cov</strong><br>覆盖率报告</div>
+    <div class="placeholder" style="flex:1; text-align:center;"><strong>responses</strong><br>HTTP mock</div>
+    <div class="placeholder" style="flex:1; text-align:center;"><strong>numpy.testing</strong><br>数组断言</div>
+    <div class="placeholder" style="flex:1; text-align:center;"><strong>PyInstaller</strong><br>打包后冒烟</div>
+  </div>
+</div>

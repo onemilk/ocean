@@ -1,0 +1,116 @@
+<h2>系统架构总览</h2>
+<p class="subtitle">方案A：Python + PySide6 + Web嵌入式地图 — 分层架构</p>
+
+<div class="section">
+  <h3>四层架构</h3>
+
+  <div class="mockup" style="margin-bottom: 20px;">
+    <div class="mockup-header">📊 表现层 (Presentation) — PySide6</div>
+    <div class="mockup-body" style="padding: 16px;">
+      <div style="display: flex; gap: 12px;">
+        <div class="mock-sidebar" style="flex: 0 0 180px;">
+          <strong>侧边栏控制面板</strong><br><br>
+          • 图层切换<br>
+          • 时间轴滑动<br>
+          • 参数筛选器<br>
+          • 预警开关
+        </div>
+        <div class="mock-content" style="flex: 1; min-height: 250px;">
+          <strong>地图视图 QWebEngineView</strong><br><br>
+          • Leaflet/MapLibre 交互地图<br>
+          • SST 温度热力图叠加<br>
+          • ENSO 指数标注<br>
+          • 风暴路径动画<br>
+          • 预警区域高亮
+        </div>
+        <div class="mock-content" style="flex: 1; min-height: 250px;">
+          <strong>数据仪表盘</strong><br><br>
+          • ECharts/Plotly 交互图表<br>
+          • ENSO 指数时间序列<br>
+          • 风暴强度变化曲线<br>
+          • 温度异常分布直方图
+        </div>
+      </div>
+      <div style="display: flex; gap: 12px; margin-top: 12px;">
+        <div class="mock-nav" style="flex: 1; text-align: center;">菜单栏：文件 | 数据源 | 视图 | 预警设置 | 帮助</div>
+        <div class="mock-nav" style="flex: 0 0 200px; text-align: center;">系统托盘：预警通知 🔔</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mockup" style="margin-bottom: 20px;">
+    <div class="mockup-header">🧠 业务逻辑层 (Business Logic) — Python</div>
+    <div class="mockup-body" style="padding: 16px;">
+      <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <div class="placeholder" style="flex: 1; min-width: 140px;">
+          <strong>数据聚合器</strong><br>
+          API请求调度<br>多源数据融合<br>格式标准化
+        </div>
+        <div class="placeholder" style="flex: 1; min-width: 140px;">
+          <strong>SST 分析引擎</strong><br>
+          海温距平计算<br>温度趋势分析<br>异常热点检测
+        </div>
+        <div class="placeholder" style="flex: 1; min-width: 140px;">
+          <strong>ENSO 监测引擎</strong><br>
+          Niño 3.4 指数<br>SOI 南方涛动<br>MEI 多变量指数
+        </div>
+        <div class="placeholder" style="flex: 1; min-width: 140px;">
+          <strong>风暴预测引擎</strong><br>
+          路径追踪<br>强度评级<br>概率扇形图
+        </div>
+        <div class="placeholder" style="flex: 1; min-width: 140px;">
+          <strong>预警分发器</strong><br>
+          阈值判断<br>级别评估<br>通知推送
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mockup" style="margin-bottom: 20px;">
+    <div class="mockup-header">💾 数据访问层 (Data Access)</div>
+    <div class="mockup-body" style="padding: 16px;">
+      <div style="display: flex; gap: 12px;">
+        <div class="placeholder" style="flex: 1;">
+          <strong>API 网关</strong><br>
+          NOAA OISST / CRW<br>
+          ECMWF ERA5<br>
+          NMEFC 预报数据<br>
+          IBTrACS 台风档案
+        </div>
+        <div class="placeholder" style="flex: 1;">
+          <strong>本地缓存</strong><br>
+          SQLite 数据库<br>
+          NetCDF 文件缓存<br>
+          定期自动更新
+        </div>
+        <div class="placeholder" style="flex: 1;">
+          <strong>配置管理</strong><br>
+          用户偏好<br>预警阈值<br>数据源设置
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mockup" style="margin-bottom: 8px;">
+    <div class="mockup-header">🌐 外部数据源 (External APIs)</div>
+    <div class="mockup-body" style="padding: 12px; display: flex; gap: 16px; justify-content: center;">
+      <span class="label">NOAA</span>
+      <span class="label">ECMWF</span>
+      <span class="label">NMEFC</span>
+      <span class="label">IBTrACS</span>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>关键技术栈</h3>
+  <table style="width: 100%; border-collapse: collapse;">
+    <tr style="background: var(--surface);"><td style="padding: 8px;"><strong>桌面框架</strong></td><td style="padding: 8px;">PySide6 + QWebEngineView</td></tr>
+    <tr><td style="padding: 8px;"><strong>地图渲染</strong></td><td style="padding: 8px;">Leaflet.js + 自定义图层</td></tr>
+    <tr style="background: var(--surface);"><td style="padding: 8px;"><strong>数据图表</strong></td><td style="padding: 8px;">ECharts (嵌入 WebView)</td></tr>
+    <tr><td style="padding: 8px;"><strong>科学计算</strong></td><td style="padding: 8px;">NumPy, Pandas, xarray, scipy</td></tr>
+    <tr style="background: var(--surface);"><td style="padding: 8px;"><strong>数据获取</strong></td><td style="padding: 8px;">httpx + aiohttp 异步请求</td></tr>
+    <tr><td style="padding: 8px;"><strong>本地存储</strong></td><td style="padding: 8px;">SQLite (元数据), NetCDF (栅格数据)</td></tr>
+    <tr style="background: var(--surface);"><td style="padding: 8px;"><strong>打包分发</strong></td><td style="padding: 8px;">PyInstaller → 单个 .exe</td></tr>
+  </table>
+</div>
