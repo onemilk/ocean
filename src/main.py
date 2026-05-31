@@ -7,7 +7,6 @@ import logging
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
 from .config import SettingsManager
@@ -42,9 +41,7 @@ def _ensure_directories(base_dir: Path) -> tuple[Path, Path]:
 
 def main() -> int:
     """Application entry point. Returns 0 on success, 1 on failure."""
-    # High-DPI support (must be set before QApplication construction)
-    QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
-    QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
+    # High-DPI scaling is enabled by default in Qt6 — no explicit attributes needed.
 
     app = QApplication(sys.argv)
     app.setApplicationName("PacificOceanMonitor")

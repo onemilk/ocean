@@ -22,7 +22,7 @@ class ECMWFSource(BaseSource):
         if response is None:
             return None
         try:
-            ds = xr.open_dataset(io.BytesIO(response.content))
+            ds = xr.open_dataset(io.BytesIO(response.content), engine="h5netcdf")
             return {
                 "sst": ds["sst"].squeeze(),
                 "lats": ds["lat"].values,
