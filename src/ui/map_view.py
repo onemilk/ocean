@@ -5,6 +5,7 @@ layers via a Python-JavaScript bridge (QWebChannel).
 """
 import json
 import logging
+import sys
 from pathlib import Path
 from typing import Optional
 
@@ -14,6 +15,16 @@ from PySide6.QtWebChannel import QWebChannel
 from PySide6.QtWebEngineWidgets import QWebEngineView
 
 logger = logging.getLogger(__name__)
+
+
+def _resource_path(filename: str) -> Path:
+    """Resolve a resource file path, supporting both dev and PyInstaller frozen modes."""
+    if getattr(sys, "frozen", False):
+        # Running in a PyInstaller bundle
+        base = Path(sys._MEIPASS) / "src" / "ui" / "resources"
+    else:
+        base = Path(__file__).parent / "resources"
+    return base / filename
 
 
 class MapBridge(QObject):
@@ -56,8 +67,8 @@ class MapView(QWebEngineView):
         self._channel.registerObject("bridge", self._bridge)
         self.page().setWebChannel(self._channel)
 
-        # Load the Leaflet HTML page
-        map_html = Path(__file__).parent / "resources" / "map.html"
+        # Load the Leaflet HTML page (works in both dev and frozen modes)
+        map_html = _resource_path("map.html")
         resolved = map_html.resolve()
         if not resolved.exists():
             logger.error("Map HTML not found at %s", resolved)

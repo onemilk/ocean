@@ -5,6 +5,7 @@ Southern Oscillation Index (SOI), and storm intensity evolution.
 """
 import json
 import logging
+import sys
 from pathlib import Path
 from typing import Optional
 
@@ -15,6 +16,15 @@ from PySide6.QtWebChannel import QWebChannel
 from PySide6.QtWebEngineWidgets import QWebEngineView
 
 logger = logging.getLogger(__name__)
+
+
+def _resource_path(filename: str) -> Path:
+    """Resolve a resource file path, supporting both dev and PyInstaller frozen modes."""
+    if getattr(sys, "frozen", False):
+        base = Path(sys._MEIPASS) / "src" / "ui" / "resources"
+    else:
+        base = Path(__file__).parent / "resources"
+    return base / filename
 
 
 class DashboardBridge(QObject):
@@ -57,8 +67,8 @@ class DashboardView(QWebEngineView):
         self._channel.registerObject("dashboard_bridge", self._bridge)
         self.page().setWebChannel(self._channel)
 
-        # Load the ECharts HTML page
-        dash_html = Path(__file__).parent / "resources" / "dashboard.html"
+        # Load the ECharts HTML page (works in both dev and frozen modes)
+        dash_html = _resource_path("dashboard.html")
         resolved = dash_html.resolve()
         if not resolved.exists():
             logger.error("Dashboard HTML not found at %s", resolved)
