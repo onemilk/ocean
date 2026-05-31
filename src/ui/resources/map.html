@@ -1,0 +1,30 @@
+<!-- Pacific Ocean Monitor — Leaflet Map Page -->
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; }
+  .sst-legend {
+    background: rgba(255,255,255,0.92); padding: 8px 12px; border-radius: 4px;
+    font-size: 12px; line-height: 1.7; box-shadow: 0 1px 5px rgba(0,0,0,0.3);
+  }
+  .offline-badge {
+    position: absolute; top: 10px; right: 10px; background: #f39c12;
+    color: white; padding: 4px 10px; border-radius: 4px; font-size: 12px;
+    display: none; z-index: 1000;
+  }
+  .enso-marker-popup { font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="offline-badge" class="offline-badge">⚠ 离线模式</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<script src="map.js"></script>
+</body>
+</html>
